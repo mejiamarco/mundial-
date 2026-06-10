@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>⚡ MUNDIAL DE PENALES v5.2 — ACADEMIA PUENTE ⚡</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <style>
+        .cyber-font { font-family: 'Orbitron', sans-serif; }
+        .mono-font { font-family: 'Share Tech Mono', monospace; }
+        
+        .cyber-bg { 
+            background: radial-gradient(circle at center, #0b1528 0%, #030712 100%); 
+        }
+        
+        /* Efecto de Red de Portería */
+        .goal-net {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+            background-size: 12px 12px;
+        }
+
+        /* Brillos Neón para Textos */
+        .glow-gol { text-shadow: 0 0 20px #22c55e, 0 0 40px #22c55e; }
+        .glow-atajado { text-shadow: 0 0 20px #ef4444, 0 0 40px #ef4444; }
+    </style>
+</head>
+<body class="cyber-bg text-slate-100 min-h-screen mono-font overflow-x-hidden">
+
+    <div class="max-w-6xl mx-auto p-3 md:p-6 h-screen flex flex-col justify-between">
+        
+        <header class="border-b border-zinc-800/80 pb-3 flex flex-col sm:flex-row justify-between items-center gap-2 shrink-0">
+            <div class="text-center sm:text-left">
+                <h1 class="text-xl md:text-2xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-zinc-200 to-amber-400 cyber-font">⚡ COPA MUNDIAL PUENTE ⚡</h1>
+                <p class="text-[10px] uppercase tracking-widest text-zinc-500 font-bold mt-0.5">[ Entorno Unificado con Retardo Táctico ]</p>
+            </div>
+            <div id="global-badge" class="hidden flex items-center gap-2 bg-zinc-950 border border-zinc-800 px-4 py-1.5 rounded-xl text-xs">
+                <div class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></div>
+                <span id="txt-rol-badge" class="font-bold text-zinc-400">---</span>
+                <span id="txt-sala-badge" class="text-amber-400 font-black ml-1 border-l border-zinc-800 pl-2"></span>
+            </div>
+        </header>
+
+        <div id="view-gateway" class="my-auto max-w-md w-full mx-auto bg-[#0f172a]/90 border border-zinc-800/80 rounded-2xl p-6 shadow-2xl relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-500 to-amber-500"></div>
+            <h2 class="text-xs font-black uppercase text-zinc-400 tracking-widest mb-4 cyber-font border-b border-zinc-800 pb-2">Ingresar a la Cancha Virtual</h2>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">Código de Sala:</label>
+                    <input type="text" id="gt-sala" value="MUNDIAL" class="w-full bg-black/60 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-cyan-400 font-bold uppercase focus:outline-none tracking-widest focus:border-cyan-500">
+                </div>
+                
+                <div>
+                    <label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">Seleccionar tu Rol:</label>
+                    <div class="grid grid-cols-2 gap-2 p-1 bg-black/40 rounded-xl border border-zinc-800">
+                        <button onclick="cambiarFiltroRol('student')" id="role-btn-student" class="py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all bg-cyan-600 text-black shadow-md">🏃‍♂️ Jugador</button>
+                        <button onclick="cambiarFiltroRol('teacher')" id="role-btn-teacher" class="py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all text-zinc-400 hover:text-zinc-200">🧤 Arquero</button>
+                    </div>
+                </div>
+
+                <div id="gt-wrapper-student">
+                    <label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">Tu Nombre o Identidad:</label>
+                    <input type="text" id="gt-nombre" placeholder="Ej: Gael Mejia" class="w-full bg-black/60 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-amber-500">
+                </div>
+
+                <div id="gt-wrapper-teacher" class="hidden">
+                    <label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">Llave de Seguridad Docente:</label>
+                    <input type="password" id="gt-pass" placeholder="••••••••" class="w-full bg-black/60 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-amber-400 focus:outline-none tracking-widest focus:border-amber-500">
+                </div>
+
+                <button onclick="inicializarSistemaPorRol()" class="w-full mt-2 bg-gradient-to-r from-amber-500 to-yellow-400 text-black font-black py-3.5 rounded-xl uppercase tracking-widest text-xs hover:opacity-95 transition-all cyber-font shadow-lg">INGRESAR AL ESTADIO_</button>
+            </div>
+        </div>
+
+        <div id="view-teacher" class="hidden flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 my-auto items-center">
+            <div class="lg:col-span-4 bg-zinc-950/60 border border-zinc-800/80 rounded-2xl p-4 h-[350px] flex flex-col justify-between">
+                <h3 class="text-[11px] font-black uppercase text-amber-400 tracking-widest mb-2 cyber-font border-b border-zinc-800 pb-1.5">📋 BANCO DE JUGADORES DISPONIBLES</h3>
+                <div id="t-lista-alumnos" class="space-y-2 flex-1 overflow-y-auto pr-1">
+                    <p class="text-zinc-600 text-xs text-center py-12">[ Esperando conexión... ]</p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-8 bg-zinc-950/30 border border-zinc-800/60 rounded-2xl p-5 flex flex-col items-center justify-center relative min-h-[350px]">
+                <div class="text-center mb-4">
+                    <span class="text-[10px] uppercase text-zinc-500 tracking-widest font-bold block">Jugador en Turno:</span>
+                    <span id="t-txt-activo" class="text-lg font-black text-cyan-400 cyber-font uppercase">[ Selecciona un ejecutor ]</span>
+                </div>
+
+                <div class="w-full max-w-sm h-32 border-4 border-b-0 border-zinc-700 rounded-t-xl relative goal-net bg-emerald-950/10 flex items-center justify-center">
+                    <div id="t-marcador-arco" class="absolute -top-7 text-center font-black cyber-font text-sm tracking-widest opacity-0">---</div>
+                    <img id="t-img-arquero" src="mediosinbalon.png" class="w-20 h-20 object-contain absolute bottom-0 left-1/2 -translate-x-1/2 z-10">
+                </div>
+
+                <div class="w-full max-w-md grid grid-cols-3 gap-2 mt-4">
+                    <button id="t-btn-izq" onclick="maestroEligeAtajada('IZQ')" disabled class="bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 text-white font-black py-3 rounded-xl text-[11px] uppercase tracking-tight disabled:opacity-20 transition-all">Atajar Izq</button>
+                    <button id="t-btn-centro" onclick="maestroEligeAtajada('CENTRO')" disabled class="bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 text-white font-black py-3 rounded-xl text-[11px] uppercase tracking-tight disabled:opacity-20 transition-all">Quedarse Centro</button>
+                    <button id="t-btn-der" onclick="maestroEligeAtajada('DER')" disabled class="bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 text-white font-black py-3 rounded-xl text-[11px] uppercase tracking-tight disabled:opacity-20 transition-all">Atajar Der</button>
+                </div>
+
+                <button id="t-btn-pitazo" onclick="maestroLanzaPitazo()" disabled class="w-full max-w-md mt-4 bg-emerald-500 text-black font-black py-3 rounded-xl uppercase tracking-widest text-xs cyber-font shadow-md hover:bg-emerald-400 disabled:opacity-20 transition-all">💨 TOCAR PITAZO DE INICIO (3s)</button>
+                
+                <div id="t-timer" class="absolute top-4 right-4 text-3xl font-black text-yellow-400 cyber-font opacity-0">3</div>
+            </div>
+        </div>
+
+        <div id="view-student" class="hidden flex-1 flex flex-col justify-between py-2 max-w-xl mx-auto w-full relative">
+            
+            <div id="s-marquee" class="text-center py-3 px-4 bg-zinc-950/80 border border-zinc-800 rounded-xl text-xs font-bold text-zinc-400 animate-pulse">
+                [ Sincronizando con los vestuarios de la FIFA... ]
+            </div>
+
+            <div class="w-full h-44 md:h-52 border-8 border-b-0 border-white rounded-t-3xl relative goal-net bg-gradient-to-b from-emerald-950/40 to-transparent flex items-end justify-center mt-6 shadow-2xl">
+                
+                <div id="s-marcador-arco" class="absolute -top-9 md:-top-11 text-center font-black cyber-font text-xl md:text-3xl tracking-tight opacity-0 scale-75 z-30 transition-all">
+                    ---
+                </div>
+
+                <img id="s-img-arquero" src="mediosinbalon.png" class="w-24 h-24 md:w-28 md:h-28 object-contain absolute bottom-0 left-1/2 -translate-x-1/2 z-10 transition-all">
+                
+                <img id="s-img-balon" src="medioconbalon.png" class="w-10 h-10 object-contain absolute bottom-0 left-1/2 -translate-x-1/2 z-20">
+                
+                <img src="jugador.png" class="w-14 h-14 object-contain absolute -bottom-6 left-1/4 -translate-x-1/2 opacity-30 z-0">
+            </div>
+
+            <div id="s-control-tiro" class="grid grid-cols-3 gap-2 opacity-25 pointer-events-none mt-4 shrink-0">
+                <button id="shoot-IZQ" onclick="estudianteRegistraTiro('IZQ')" class="bg-gradient-to-b from-zinc-900 to-black border border-zinc-800 text-cyan-400 font-black py-4 rounded-xl text-xs uppercase tracking-wide active:from-cyan-500 active:text-black transition-all">Ángulo Izquierdo</button>
+                <button id="shoot-CENTRO" onclick="estudianteRegistraTiro('CENTRO')" class="bg-gradient-to-b from-zinc-900 to-black border border-zinc-800 text-cyan-400 font-black py-4 rounded-xl text-xs uppercase tracking-wide active:from-cyan-500 active:text-black transition-all">Centro Potente</button>
+                <button id="shoot-DER" onclick="estudianteRegistraTiro('DER')" class="bg-gradient-to-b from-zinc-900 to-black border border-zinc-800 text-cyan-400 font-black py-4 rounded-xl text-xs uppercase tracking-wide active:from-cyan-500 active:text-black transition-all">Ángulo Derecho</button>
+            </div>
+
+            <div id="s-timer" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-7xl font-black text-amber-500 cyber-font hidden z-40">3</div>
+        </div>
+
+        <div id="view-climax" class="fixed inset-0 bg-black/95 flex flex-col items-center justify-center hidden z-50">
+            <h1 id="climax-titulo" class="text-5xl md:text-8xl font-black cyber-font tracking-tight text-center">---</h1>
+            <p id="climax-sub" class="text-xs uppercase tracking-widest text-zinc-500 font-bold mt-4 text-center px-4"></p>
+            <button onclick="cerrarSuperportadaClimax()" class="mt-8 bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 px-8 py-3 rounded-xl text-xs font-black uppercase tracking-widest cyber-font text-amber-400">SIGUIENTE RONDA_</button>
+        </div>
+
+        <footer class="text-center text-[9px] text-zinc-600 font-bold uppercase tracking-wider pt-2 shrink-0 border-t border-zinc-900 mt-2">
+            Academia Puente © 2026 — Diseñado bajo Principios de Neurociencia Aplicada
+        </footer>
+
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDpYhQI_6JW2xXTR3jU0JDD-bNX_-SG_3Q",
+            authDomain: "pulsadoraula.firebaseapp.com",
+            databaseURL: "https://pulsadoraula-default-rtdb.firebaseio.com",
+            projectId: "pulsadoraula"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+
+        let currentRole = 'student';
+        let salaId = '';
+        let userAlias = '';
+        let salaRef = null;
+
+        // Efectos de Sonido
+        const sndBoton = new Audio('boton.mp3');
+        const sndGol = new Audio('gol.mp3');
+        const sndNoGol = new Audio('nogol.mp3');
+
+        const spritesArquero = {
+            'IZQ_CON': 'izquierdaconbalon.png', 'IZQ_SIN': 'izquierdasinbalon.png',
+            'CENTRO_CON': 'medioconbalon.png', 'CENTRO_SIN': 'mediosinbalon.png',
+            'DER_CON': 'derchaconbalon.png', 'DER_SIN': 'derechasinbalon.png'
+        };
+
+        window.cambiarFiltroRol = function(role) {
+            currentRole = role;
+            const sBtn = document.getElementById("role-btn-student");
+            const tBtn = document.getElementById("role-btn-teacher");
+            const sWrapper = document.getElementById("gt-wrapper-student");
+            const tWrapper = document.getElementById("gt-wrapper-teacher");
+
+            if(role === 'student') {
+                sBtn.className = "py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all bg-cyan-600 text-black shadow-md";
+                tBtn.className = "py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all text-zinc-400 hover:text-zinc-200";
+                sWrapper.classList.remove("hidden");
+                tWrapper.classList.add("hidden");
+            } else {
+                tBtn.className = "py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all bg-amber-500 text-black shadow-md";
+                sBtn.className = "py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all text-zinc-400 hover:text-zinc-200";
+                tWrapper.classList.remove("hidden");
+                sWrapper.classList.add("hidden");
+            }
+        }
+
+        window.inicializarSistemaPorRol = function() {
+            salaId = document.getElementById("gt-sala").value.trim().toUpperCase();
+            if(!salaId) return alert("Código de canal requerido.");
+
+            salaRef = ref(database, `mundial_penales/${salaId}`);
+
+            if(currentRole === 'teacher') {
+                const pass = document.getElementById("gt-pass").value.trim();
+                if(pass !== "mejia") return alert("Acceso denegado.");
+                
+                userAlias = "DOCENTE_MASTER";
+                activarEntornoProfesor();
+            } else {
+                userAlias = document.getElementById("gt-nombre").value.trim();
+                if(!userAlias) userAlias = "Jugador_" + Math.floor(Math.random()*900+100);
+                activarEntornoEstudiante();
+            }
+
+            document.getElementById("view-gateway").classList.add("hidden");
+            document.getElementById("global-badge").classList.remove("hidden");
+            document.getElementById("txt-sala-badge").innerText = `[ SALA: ${salaId} ]`;
+            document.getElementById("txt-rol-badge").innerText = currentRole === 'teacher' ? "🧤 ARQUERO" : `🏃‍♂️ JUGADOR: ${userAlias}`;
+        }
+
+        // ==================== OPERACIONES: PROFESOR ====================
+        function activarEntornoProfesor() {
+            document.getElementById("view-teacher").classList.remove("hidden");
+            
+            // Declarar presencia activa del profesor en el nodo para abrir el candado de la sala
+            update(salaRef, {
+                fase: "convocatoria", profesor_presente: true, jugador_activo: "", tiro_estudiante: "", atajada_maestro: "", resultado_visual: ""
+            });
+
+            // Escuchar alumnos en espera
+            const vestuarioRef = ref(database, `mundial_penales/${salaId}/estudiantes`);
+            onValue(vestuarioRef, (snapshot) => {
+                const contenedor = document.getElementById("t-lista-alumnos");
+                contenedor.innerHTML = "";
+                const data = snapshot.val();
+
+                if(data) {
+                    Object.keys(data).forEach(name => {
+                        const row = document.createElement("div");
+                        row.className = "bg-zinc-900 border border-zinc-800 p-2.5 rounded-xl flex justify-between items-center";
+                        row.innerHTML = `
+                            <span class="font-bold text-xs text-zinc-200 uppercase">${name}</span>
+                            <button onclick="maestroConvocaAlPuntoPenal('${name}')" class="bg-amber-500 text-black font-black text-[9px] px-3 py-1.5 rounded-lg uppercase tracking-wider cyber-font">CONVOCAR_</button>
+                        `;
+                        contenedor.appendChild(row);
+                    });
+                } else {
+                    contenedor.innerHTML = `<p class="text-zinc-600 text-xs text-center py-12">[ Esperando conexión... ]</p>`;
+                }
+            });
+
+            onValue(salaRef, (snapshot) => {
+                const juego = snapshot.val();
+                if(!juego) return;
+                document.getElementById("t-txt-activo").innerText = juego.jugador_activo ? `⚡ ${juego.jugador_activo.toUpperCase()} EN EL PUNTO PENAL` : "[ SELECCIONA UN EJECUTOR ]";
+            });
+        }
+
+        window.maestroConvocaAlPuntoPenal = function(alumno) {
+            sndBoton.play().catch(e=>console.log(e));
+            update(salaRef, {
+                fase: "preparados", jugador_activo: alumno, tiro_estudiante: "", atajada_maestro: "", resultado_visual: ""
+            });
+            document.getElementById("t-btn-pitazo").disabled = false;
+            document.getElementById("t-img-arquero").src = "mediosinbalon.png";
+            document.getElementById("t-marcador-arco").classList.add("opacity-0");
+            gsap.set("#t-img-arquero", {x: 0, y: 0});
+        }
+
+        window.maestroLanzaPitazo = function() {
+            sndBoton.play().catch(e=>console.log(e));
+            update(salaRef, { fase: "esperando_eleccion" });
+
+            document.getElementById("t-btn-pitazo").disabled = true;
+            ['t-btn-izq', 't-btn-centro', 't-btn-der'].forEach(id => document.getElementById(id).disabled = false);
+
+            let sCuenta = 3;
+            const tLbl = document.getElementById("t-timer");
+            gsap.set(tLbl, {opacity: 1, scale: 1});
+
+            const cronoInterval = setInterval(() => {
+                sCuenta--;
+                tLbl.innerText = sCuenta;
+                if(sCuenta <= 0) {
+                    clearInterval(cronoInterval);
+                    gsap.to(tLbl, {opacity: 0});
+                    procesarDueloFinalRed();
+                }
+            }, 1000);
+        }
+
+        window.maestroEligeAtajada = function(lado) {
+            sndBoton.play().catch(e=>console.log(e));
+            update(salaRef, { atajada_maestro: lado });
+            ['t-btn-izq', 't-btn-centro', 't-btn-der'].forEach(id => document.getElementById(id).style.background = "#09090b");
+            const mapBtn = { 'IZQ': 't-btn-izq', 'CENTRO': 't-btn-centro', 'DER': 't-btn-der' };
+            document.getElementById(mapBtn[lado]).style.background = "#f59e0b";
+        }
+
+        function procesarDueloFinalRed() {
+            ['t-btn-izq', 't-btn-centro', 't-btn-der'].forEach(id => document.getElementById(id).disabled = true);
+            
+            fetch(`https://pulsadoraula-default-rtdb.firebaseio.com/mundial_penales/${salaId}.json`)
+            .then(res => res.json())
+            .then(data => {
+                let tEstudiante = data.tiro_estudiante || "CENTRO";
+                let aMaestro = data.atajada_maestro || "CENTRO";
+                let dictamen = (tEstudiante === aMaestro) ? "ATAJADO" : "GOL";
+
+                // Feedback visual intermedio sobre el travesaño del maestro
+                const lblArcoT = document.getElementById("t-marcador-arco");
+                lblArcoT.innerText = dictamen === 'GOL' ? "⚽ ¡GOOOL! ⚽" : "🧤 ¡ATAJADO! 🧤";
+                lblArcoT.className = `absolute -top-7 text-center font-black cyber-font text-sm tracking-widest ${dictamen === 'GOL' ? 'text-green-400 font-bold' : 'text-red-500 font-bold'}`;
+                lblArcoT.classList.remove("opacity-0");
+
+                const claveSprite = aMaestro + (dictamen === 'GOL' ? '_SIN' : '_CON');
+                document.getElementById("t-img-arquero").src = spritesArquero[claveSprite];
+                const ladoX = { 'IZQ': -100, 'CENTRO': 0, 'DER': 100 };
+                gsap.to("#t-img-arquero", { x: ladoX[aMaestro], duration: 0.9 }); // Sincronizado a 0.9s
+
+                update(salaRef, { fase: "resolucion", resultado_visual: dictamen });
+            });
+        }
+
+        // ==================== OPERACIONES: ESTUDIANTE ====================
+        function activarEntornoEstudiante() {
+            document.getElementById("view-student").classList.remove("hidden");
+
+            // Escuchar el latido general de la sala y verificar si el profesor ya se conectó
+            onValue(salaRef, (snapshot) => {
+                const juego = snapshot.val();
+                
+                // CONTROL DE ARRANQUE: Bloqueo estricto si el profesor no está en línea
+                if(!juego || !juego.profesor_presente) {
+                    document.getElementById("s-marquee").innerHTML = `🛑 <span class='text-red-500 font-bold animate-pulse'>ESTADIO CERRADO</span>. Esperando que el Profesor Mejia inicie la sala...`;
+                    document.getElementById("s-control-tiro").classList.add("opacity-25", "pointer-events-none");
+                    return; 
+                }
+
+                // Si el profesor está, registrar o mantener ficha de estudiante activa
+                const miFichaRef = ref(database, `mundial_penales/${salaId}/estudiantes/${userAlias}`);
+                set(miFichaRef, true);
+
+                // FASE: PREPARADOS
+                if(juego.fase === 'preparados') {
+                    document.getElementById("s-img-arquero").src = "mediosinbalon.png";
+                    document.getElementById("s-img-balon").src = "medioconbalon.png";
+                    document.getElementById("s-marcador-arco").classList.add("opacity-0");
+                    gsap.set("#s-img-arquero", {x: 0, y: 0, scale: 1, rotation: 0});
+                    gsap.set("#s-img-balon", {x: 0, y: 0, scale: 1});
+
+                    if(juego.jugador_activo === userAlias) {
+                        document.getElementById("s-marquee").innerHTML = `🔥 <span class='text-amber-400 animate-pulse font-bold'>¡TE TOCA ATACAR!</span> Prepárate para el pitazo...`;
+                    } else {
+                        document.getElementById("s-marquee").innerHTML = `👀 <b>${juego.jugador_activo.toUpperCase()}</b> está en el punto penal. ¡Atento!`;
+                    }
+                }
+
+                // FASE: CUENTA REGRESIVA
+                if(juego.fase === 'esperando_eleccion') {
+                    if(juego.jugador_activo === userAlias) {
+                        document.getElementById("s-marquee").innerHTML = `⚡ ¡DUELE! ¡PATEA YA!`;
+                        document.getElementById("s-control-tiro").classList.remove("opacity-25", "pointer-events-none");
+                        lanzarCronometroVisualEstudiante();
+                    } else {
+                        document.getElementById("s-marquee").innerHTML = `⏳ <b>${juego.jugador_activo.toUpperCase()}</b> calculando potencia...`;
+                    }
+                }
+
+                // FASE: RESOLUCIÓN CÁMARA LENTA
+                if(juego.fase === 'resolucion' && juego.resultado_visual) {
+                    document.getElementById("s-control-tiro").classList.add("opacity-25", "pointer-events-none");
+                    document.getElementById("s-timer").classList.add("hidden");
+                    ejecutarCinematicaGlowEstudiante(juego.tiro_estudiante || 'CENTRO', juego.atajada_maestro || 'CENTRO', juego.resultado_visual);
+                }
+            });
+        }
+
+        window.estudianteRegistraTiro = function(lado) {
+            sndBoton.play().catch(e=>console.log(e));
+            update(salaRef, { tiro_estudiante: lado });
+            ['shoot-IZQ', 'shoot-CENTRO', 'shoot-DER'].forEach(id => document.getElementById(id).style.background = "linear-gradient(to bottom, #18181b, black)");
+            document.getElementById(`shoot-${lado}`).style.background = "#06b6d4";
+            document.getElementById(`shoot-${lado}`).style.color = "black";
+        }
+
+        function lanzarCronometroVisualEstudiante() {
+            let eTime = 3;
+            const tDiv = document.getElementById("s-timer");
+            tDiv.innerText = eTime;
+            tDiv.classList.remove("hidden");
+
+            const eInterval = setInterval(() => {
+                eTime--;
+                tDiv.innerText = eTime;
+                if(eTime <= 0) {
+                    clearInterval(eInterval);
+                    tDiv.classList.add("hidden");
+                }
+            }, 1000);
+        }
+
+        function ejecutarCinematicaGlowEstudiante(tiro, atajada, resultado) {
+            const posX = { 'IZQ': -130, 'CENTRO': 0, 'DER': 130 };
+            const keyArquero = atajada + (resultado === 'GOL' ? '_SIN' : '_CON');
+            
+            document.getElementById("s-img-arquero").src = spritesArquero[keyArquero];
+
+            // RENDER DEL MARCADOR EN EL TRAVESAÑO SUPERIOR DEL ARCO
+            const lblArco = document.getElementById("s-marcador-arco");
+            if(resultado === 'GOL') {
+                lblArco.innerText = "⚽ ¡¡GOOOOOL!! ⚽";
+                lblArco.className = "absolute -top-9 md:-top-11 text-center font-black cyber-font text-xl md:text-3xl tracking-tight text-green-400 glow-gol scale-100 z-30 transition-all";
+            } else {
+                lblArco.innerText = "🧤 ¡¡ATAJADO!! 🧤";
+                lblArco.className = "absolute -top-9 md:-top-11 text-center font-black cyber-font text-xl md:text-3xl tracking-tight text-red-500 glow-atajado scale-100 z-30 transition-all";
+            }
+            lblArco.classList.remove("opacity-0");
+
+            // Animación Cinemática Prolongada (0.9s) -> Mayor Impacto Emocional Cognitivo
+            gsap.to("#s-img-arquero", {
+                x: posX[atajada],
+                rotation: atajada === 'IZQ' ? -20 : atajada === 'DER' ? 20 : 0,
+                duration: 0.9,
+                ease: "power2.out"
+            });
+
+            gsap.to("#s-img-balon", {
+                x: posX[tiro],
+                y: -140,
+                scale: 0.5,
+                duration: 0.9,
+                ease: "power1.out",
+                onComplete: () => {
+                    // Esperar 1.5 segundos extras con el letrero en el arco antes de desplegar la superportada final
+                    setTimeout(() => {
+                        const cView = document.getElementById("view-climax");
+                        const cT = document.getElementById("climax-titulo");
+                        const cS = document.getElementById("climax-sub");
+
+                        cView.classList.remove("hidden");
+
+                        if(resultado === 'GOL') {
+                            sndGol.currentTime = 0;
+                            sndGol.play().catch(e=>console.log(e));
+                            cT.innerText = "¡¡¡GOOOOL!!! ⚽🔥";
+                            cT.className = "text-5xl md:text-8xl font-black cyber-font text-green-400 glow-gol";
+                            cS.innerText = `El disparo hacia la ${tiro} venció la resistencia del Arquero Master.`;
+                        } else {
+                            sndNoGol.currentTime = 0;
+                            sndNoGol.play().catch(e=>console.log(e));
+
+                            gsap.to("#s-img-balon", {
+                                y: -80, x: posX[tiro] + (tiro === 'IZQ' ? 40 : -40), rotation: 120, duration: 0.4
+                            });
+
+                            cT.innerText = "¡¡ATAJADO!! 🧤❌";
+                            cT.className = "text-5xl md:text-8xl font-black cyber-font text-red-500 glow-atajado";
+                            cS.innerText = `Bloqueo exitoso. El arquero custodió firmemente la zona ${atajada}.`;
+                        }
+                    }, 1500);
+                }
+            });
+        }
+
+        window.cerrarSuperportadaClimax = function() {
+            sndBoton.play().catch(e=>console.log(e));
+            document.getElementById("view-climax").classList.add("hidden");
+            ['shoot-IZQ', 'shoot-CENTRO', 'shoot-DER'].forEach(id => {
+                document.getElementById(id).style.background = "linear-gradient(to bottom, #18181b, black)";
+                document.getElementById(id).style.color = "#06b6d4";
+            });
+        }
+    </script>
+</body>
+</html>
